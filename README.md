@@ -1,18 +1,18 @@
 # clarify-intent
 
-Skill untuk Claude yang mendeteksi perintah ambigu dari pengguna (dengan atau tanpa file terlampir) dan menanyakan maksud sebenarnya sebelum eksekusi, agar hasil kerja tidak berdasarkan asumsi atau halusinasi.
+A Claude skill that detects ambiguous user instructions (with or without an attached file) and asks what the user actually means before executing, so the output isn't based on guesses or hallucination.
 
-## Cara kerja singkat
+## How it works
 
-1. Deteksi apakah perintah pengguna ambigu (terlalu umum/tidak spesifik).
-2. Jika ambigu, ajukan 5-7 pertanyaan klarifikasi singkat (tujuan, fokus, output, cakupan, dll).
-3. Setelah dijawab, langsung eksekusi tanpa konfirmasi ulang.
-4. Jika perintah sudah spesifik dan jelas, skill ini tidak aktif — langsung dikerjakan.
+1. Detect whether the user's instruction is ambiguous (too generic/unspecific).
+2. If ambiguous, ask 5-7 short clarifying questions (purpose, focus, output, scope, etc.).
+3. Once answered, execute the task immediately without asking for confirmation again.
+4. If the instruction is already specific and clear, this skill stays inactive — the task runs directly.
 
-## Instalasi
+## Installation
 
-Salin folder `clarify-intent/` ke direktori skills Claude, atau import file `.skill` melalui Claude.ai / Claude Code.
+Copy the `clarify-intent/` folder into your Claude skills directory, or import the `.skill` file through Claude.ai / Claude Code.
 
-## Lisensi
+## License
 
 MIT

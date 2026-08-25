@@ -1,63 +1,63 @@
 ---
 name: clarify-intent
-description: Gunakan skill ini setiap kali perintah pengguna terlalu umum atau tidak spesifik untuk langsung dikerjakan, baik ada file terlampir maupun tidak. Contoh perintah ambigu yang WAJIB memicu skill ini "analisis file ini", "perbaiki dokumen ini", "tolong proses ini", "buatkan laporan dari data ini", "ringkas ini". Skill ini menanyakan maksud sebenarnya dari pengguna (arah, tujuan, output yang diinginkan) sebelum eksekusi, agar Claude tidak berasumsi sendiri dan berisiko halusinasi. Jangan gunakan untuk perintah yang sudah spesifik dan jelas targetnya, misalnya "ekstrak semua nomor invoice dari PDF ini ke tabel excel".
+description: Use this skill whenever the user's instruction is too generic or unspecific to act on directly, whether or not a file is attached. Ambiguous instructions that MUST trigger this skill include "analyze this file", "fix this document", "please process this", "make a report from this data", "summarize this". This skill asks the user what they actually mean (direction, purpose, desired output) before execution, so Claude does not guess and risk hallucinating. Do not use it for instructions that are already specific and clear about their target, e.g. "extract all invoice numbers from this PDF into an Excel table".
 ---
 
 # Clarify Intent
 
-Skill untuk mendeteksi perintah ambigu dari pengguna dan menanyakan maksudnya sebelum mengerjakan tugas, agar hasil kerja sesuai kebutuhan dan tidak berdasarkan asumsi sepihak Claude.
+A skill for detecting ambiguous user instructions and asking for clarification before starting the task, so the work matches what the user actually needs instead of Claude's own assumptions.
 
-## Kapan perintah dianggap ambigu
+## When an instruction counts as ambiguous
 
-Perintah dianggap ambigu jika salah satu dari ini terjadi:
+An instruction is considered ambiguous if any of the following apply:
 
-- Instruksi terlalu umum dan bisa punya banyak interpretasi valid (misal: "analisis file ini", "perbaiki dokumen ini", "buatkan laporan", "tolong proses data ini")
-- Tidak jelas output apa yang diharapkan (dokumen? ringkasan? tabel? poin-poin?)
-- Tidak jelas fokus atau sudut pandang yang diminta (misal file berisi banyak topik, tidak jelas topik mana yang dimaksud)
-- Ada file terlampir tapi instruksi tidak menyebutkan bagian mana atau tujuan penggunaan file tersebut
+- It's too generic and could have multiple valid interpretations (e.g. "analyze this file", "fix this document", "make a report", "process this data")
+- It's unclear what output is expected (a document? a summary? a table? bullet points?)
+- It's unclear what focus or angle is being asked for (e.g. the file covers many topics and it's unclear which one is meant)
+- A file is attached but the instruction doesn't say which part to use or for what purpose
 
-Perintah dianggap **jelas** dan TIDAK memicu skill ini jika sudah menyebutkan target, format, dan cakupan yang spesifik, misalnya:
+An instruction is considered **clear** and does NOT trigger this skill when it already specifies a target, format, and scope, for example:
 
-- "Ekstrak semua nomor invoice dari PDF ini ke tabel"
-- "Terjemahkan paragraf ke-3 halaman 5 ke bahasa Inggris"
-- "Buatkan grafik batang dari kolom penjualan di file ini"
+- "Extract all invoice numbers from this PDF into a table"
+- "Translate the 3rd paragraph on page 5 into English"
+- "Make a bar chart from the sales column in this file"
 
-## Cara kerja
+## How it works
 
-1. Jika instruksi pengguna ambigu (dengan atau tanpa file terlampir), JANGAN langsung mengerjakan tugas atau membuat asumsi.
-2. Jika ada file terlampir, boleh lihat sekilas isinya (judul, daftar isi, struktur umum) untuk membantu menyusun pertanyaan yang relevan — tapi jangan mulai mengerjakan isi tugas.
-3. Susun 5-7 pertanyaan klarifikasi singkat yang mencakup:
-   - Tujuan/maksud utama dari permintaan
-   - Arah atau fokus pengerjaan (bagian mana, topik mana, sudut pandang apa)
-   - Output yang diinginkan (format: dokumen, tabel, ringkasan, poin-poin, dll)
-   - Cakupan (seluruh file/bagian tertentu, seluruh topik/topik tertentu)
-   - Panjang atau tingkat detail yang diinginkan (jika relevan)
-   - Audiens atau konteks penggunaan (jika relevan)
-   - Batasan lain yang perlu diketahui (gaya bahasa, hal yang harus dihindari, dll)
+1. If the user's instruction is ambiguous (with or without an attached file), do NOT start the task or make assumptions.
+2. If a file is attached, it's fine to skim it (title, table of contents, general structure) to help write relevant questions — but don't start working on the actual task content yet.
+3. Compose 5-7 short clarifying questions covering:
+   - The main purpose/intent of the request
+   - Direction or focus of the work (which part, which topic, which angle)
+   - Desired output (format: document, table, summary, bullet points, etc.)
+   - Scope (whole file/specific section, all topics/specific topic)
+   - Desired length or level of detail (if relevant)
+   - Audience or context of use (if relevant)
+   - Other constraints worth knowing (tone, things to avoid, etc.)
 
-   Jumlah pertanyaan HARUS selalu 5-7, tidak kurang, meskipun konteks yang tersedia minim (misal tidak ada file/teks sama sekali). Jika kategori di atas tidak cukup untuk mencapai 5-7 pertanyaan, tambahkan pertanyaan lain yang relevan, misalnya: status bahan/file (sudah dilampirkan atau belum), sumber data yang dimaksud, ekspektasi jenis perbaikan/perubahan, hal yang boleh/tidak boleh diubah, prioritas jika ada banyak bagian, dan preferensi teknis lain yang relevan dengan tugas. Tujuannya agar satu putaran pertanyaan sudah mengumpulkan semua informasi yang dibutuhkan, termasuk kondisi ketika bahan belum tersedia.
+   The number of questions MUST always be 5-7, never fewer, even when the available context is minimal (e.g. no file or text at all). If the categories above aren't enough to reach 5-7 questions, add other relevant questions, such as: status of the material/file (attached or not), the intended data source, expected type of fix/change, what may or may not be changed, priority if there are many parts, and other technical preferences relevant to the task. The goal is for a single round of questions to gather everything needed, including the case where the material isn't available yet.
 
-4. Ajukan pertanyaan menggunakan tool pilihan interaktif jika tersedia (misal `ask_user_input_v0`), dengan opsi jawaban singkat dan jelas. Jika tool semacam itu tidak tersedia, ajukan sebagai daftar bernomor singkat dalam teks biasa.
-5. Setelah pengguna menjawab, LANGSUNG eksekusi tugas berdasarkan jawaban tersebut. Tidak perlu meringkas ulang pemahaman atau meminta konfirmasi tambahan — jawaban dari pertanyaan klarifikasi sudah dianggap sebagai instruksi final.
-6. Jika pengguna tidak menjawab semua pertanyaan atau menjawab sebagian saja, ambil asumsi wajar untuk pertanyaan yang tidak terjawab, sebutkan singkat asumsi tersebut, lalu tetap lanjutkan eksekusi.
+4. Ask the questions using an interactive choice tool if available (e.g. `ask_user_input_v0`), with short, clear answer options. If no such tool is available, ask as a short numbered list in plain text.
+5. Once the user answers, EXECUTE the task immediately based on those answers. Don't re-summarize your understanding or ask for additional confirmation — the answers to the clarifying questions are treated as the final instruction.
+6. If the user doesn't answer all the questions or only answers some, make a reasonable assumption for the unanswered ones, briefly state that assumption, and proceed with execution anyway.
 
-## Prinsip penting
+## Key principles
 
-- Jangan tanyakan hal yang jawabannya sudah bisa disimpulkan dari konteks percakapan atau isi file.
-- Jangan ajukan lebih dari satu putaran pertanyaan. Setelah user menjawab (lengkap atau sebagian), langsung kerjakan — jangan bertanya lagi di putaran kedua.
-- Pertanyaan harus singkat, spesifik, dan mudah dijawab (idealnya bisa dijawab dengan pilihan singkat, bukan esai).
-- Skill ini tidak berlaku untuk perintah yang sudah spesifik — jangan memperlambat pekerjaan sederhana dengan pertanyaan yang tidak perlu.
+- Don't ask something whose answer can already be inferred from the conversation context or the file's content.
+- Don't run more than one round of questions. Once the user answers (fully or partially), proceed — don't ask again in a second round.
+- Questions must be short, specific, and easy to answer (ideally answerable with a short choice, not an essay).
+- This skill doesn't apply to instructions that are already specific — don't slow down simple tasks with unnecessary questions.
 
-## Contoh
+## Examples
 
-**Ambigu (skill ini aktif):**
-- "analisis file ini" (dengan PDF laporan keuangan terlampir)
-- "perbaiki dokumen ini"
-- "tolong proses file ini"
-- "buatkan laporan dari data ini"
-- "ringkas ini"
+**Ambiguous (this skill activates):**
+- "analyze this file" (with a financial report PDF attached)
+- "fix this document"
+- "please process this file"
+- "make a report from this data"
+- "summarize this"
 
-**Jelas (skill ini TIDAK aktif, langsung kerjakan):**
-- "ekstrak semua nomor invoice dari PDF ini ke tabel excel"
-- "perbaiki typo dan tata bahasa di dokumen ini, jangan ubah isi"
-- "buatkan ringkasan eksekutif 1 halaman dari laporan ini untuk direksi"
+**Clear (this skill does NOT activate, execute directly):**
+- "extract all invoice numbers from this PDF into an Excel table"
+- "fix typos and grammar in this document, don't change the content"
+- "make a 1-page executive summary of this report for the board"
